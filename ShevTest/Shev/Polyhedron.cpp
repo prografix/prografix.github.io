@@ -8,6 +8,7 @@
 #include "func1t.h"
 #include "func2d.h"
 #include "func3d.h"
+#include "ageom.h"
 #include "trans.h"
 #include "rand.h"
 #include "intersect2d.h"
@@ -1086,4 +1087,67 @@ bool normalizeLocV1 ( Polyhedron & poly )
         return true;
     }
     return false;
+}
+
+//**************************** 03.12.2026 ****************************
+//
+//          –азделение многогранника на несв€занные части.
+//   ‘ункци€ возвращает false, если количество частей меньше двух,
+//                  и тогда arr будет пустым.
+//
+//**************************** 03.12.2026 ****************************
+
+bool splitPolyhedron ( const Polyhedron & poly, DynArrRef<Polyhedron> & arr )
+{
+    nat i;
+    arr.resize();
+    const nat nf = poly.facet.size();
+    if ( nf < 2 )
+        return false;
+    DynArray<MutCArrRef<nat> > facet ( nf );
+    for ( i = 0; i < nf; ++i )
+    {
+        const Facet & f = poly.facet[i];
+        facet[i].reset ( f.index() + f.nv + 1, f.nv );
+    }
+    DynArray<nat> mark;
+    nat np = markFacets ( facet, mark );
+    if ( np < 2 )
+        return false;
+    arr.resize ( np );
+    DynArray<nat> vert ( poly.vertex.size() );
+    for ( i = 1; i <= np; ++i )
+    {
+        Polyhedron & temp = arr[i-1];
+        vert.fill ( 1 );
+        temp.facet.resize ( count ( mark, i ) );
+        nat from = 0;
+        nat j;
+        for ( j = 0; j < temp.facet.size(); ++j )
+        {
+            from = firEqu ( mark, i, from );
+            const Facet & facet = temp.facet[j] = poly.facet[from];
+            for ( nat k = 0; k < facet.nv; ++k ) vert[facet.index[k]] = 0;
+            ++from;
+        }
+        temp.vertex.resize ( count ( vert, 0u ) );
+        if ( temp.vertex.size() > 0 )
+        {
+            from = 0;
+            for ( j = 0; j < temp.vertex.size(); ++j )
+            {
+                from = firEqu ( vert, 0u, from );
+                temp.vertex[j] = poly.vertex[from];
+                vert[from] = j;
+                ++from;
+            }
+            for ( j = 0; j < temp.facet.size(); ++j )
+            {
+                Facet & facet = temp.facet[j];
+                for ( nat k = 0; k < facet.nv; ++k ) facet.index[k] = vert[facet.index[k]];
+            }
+            temp.linkFacets();
+        }
+    }
+    return true;
 }

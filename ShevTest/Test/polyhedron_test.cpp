@@ -439,6 +439,44 @@ void changePolyhedron_test ()
     draw ( poly, 0, 1, 1, 1, VM_WIRE );
 }
 
+void add ( const Polyhedron & poly1, const Polyhedron & poly2, Polyhedron & poly3 )
+{
+    const nat nv1 = poly1.vertex.size();
+    const nat nv2 = poly2.vertex.size();
+    poly3.vertex.resize ( nv1 + nv2 );
+    for ( nat i = 0; i < nv1; ++i ) poly3.vertex[i] = poly1.vertex[i];
+    for ( nat i = 0; i < nv2; ++i ) poly3.vertex[i+nv1] = poly2.vertex[i];
+    const nat nf1 = poly1.facet.size();
+    const nat nf2 = poly1.facet.size();
+    poly3.facet.resize ( nf1 + nf2 );
+    for ( nat i = 0; i < nf1; ++i ) poly3.facet[i] = poly1.facet[i];
+    for ( nat i = 0; i < nf2; ++i )
+    {
+        Facet & f = poly3.facet[i+nf1];
+        f = poly2.facet[i];
+        for ( nat j = 0; j <= f.nv; ++j ) f.index[j] += nv1;
+        for ( nat j = 0; j < f.nv; ++j ) f.index[j+f.nv+1] += nf1;
+    }
+}
+
+void splitPolyhedron_test()
+{
+    Polyhedron poly;
+    poly.makeCube ( 1 );
+    Polyhedron sum;
+    add ( poly, poly, sum );
+    poly = sum;
+    add ( poly, poly, sum );
+    DynArray<Polyhedron> arr;
+    if ( splitPolyhedron ( sum, arr ) )
+    {
+        ;
+        display << arr.size() << NL;
+    }
+    else
+        display << "< 2" << NL;
+}
+
 } // end of namespace
 
 void polyhedron_test()
@@ -449,7 +487,8 @@ void polyhedron_test()
 //    makeOctahedron_test();
 //    centerOfMass_test();
 //    makeModel_test();
-    normalizePolyhedron_test();
-//    changePolyhedron_test ();
+//    normalizePolyhedron_test();
+//    changePolyhedron_test();
+    splitPolyhedron_test();
     endNewList ();
 }

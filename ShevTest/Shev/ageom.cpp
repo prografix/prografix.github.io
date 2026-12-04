@@ -278,3 +278,48 @@ bool cutPolygon ( ICutPolygonGuru & guru, SuiteRef< Suite<nat> > & plus, SuiteRe
     }
     return true;
 }
+
+//**************************** 03.12.2026 ****************************
+//
+//          ћаркировка множества граней на несв€занные части.
+//          ‘ункци€ возвращает количество несв€занных частей.
+//                 Ќомера частей начинаютс€ с единицы.
+//                  ƒолжно выполн€тьс€ условие:
+//          если i грань €вл€етс€ соседом дл€ j грани, 
+//          то и j грань €вл€етс€ соседом дл€ i грани.
+//
+//**************************** 03.12.2026 ****************************
+
+nat markFacets ( CCArrRef<MutCArrRef<nat> > & facet, DynArrRef<nat> & arr )
+{
+    const nat nf = facet.size();
+    arr.resize ( nf, 0u );
+    if ( nf < 2 )
+    {
+        if ( nf > 0 ) arr[0] = 1;
+        return nf;
+    }
+    Suite<nat> stack;
+    nat mark = 0;
+    for ( nat l = 0; l < nf; ++l )
+    {
+        if ( arr[l] > 0 ) continue;
+        ++mark;
+        stack.inc() = l;
+        do
+        {
+            const nat j = stack.las();
+            stack.dec();
+            arr[j] = mark;
+            CCArrRef<nat> & neighbor = facet[j];
+            for ( nat i = 0; i < neighbor.size(); ++i )
+            {
+                const nat k = neighbor[i];
+                if ( k < nf && ! arr[k] ) // k может быть больше nf дл€ отметки дыр
+                    stack.inc() = k;
+            }
+        }
+        while ( stack.size() > 0 );
+    }
+    return mark;
+}

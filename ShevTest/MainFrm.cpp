@@ -229,13 +229,13 @@ void CMainFrame::OnTest()
 {
 //    intersect2d_test();
 //    momentum2d_test();
-//    polyhedron_test();
+    polyhedron_test();
 //    S2D_Model_test();
 //    approx3d_test();
 //    testBlackRing();
 //    compress_test();
 //    shevlist_test();
-    vector4d_test();
+//    vector4d_test();
 //    complex_test();
 //    trian2d_test();
 //    func1d_test();

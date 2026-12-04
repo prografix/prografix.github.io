@@ -212,11 +212,16 @@ bool normalizeV2 ( Polyhedron & poly );
 <pre>
 bool normalizeLocV1 ( Polyhedron & poly );
 </pre>
+Функция splitPolyhedron разделяет многогранник на несвязанные части.
+Если количество частей меньше двух, то функция возвращает false и массив arr будет пустым:
+<pre>
+bool splitPolyhedron ( const Polyhedron & poly, DynArrRef&lt;Polyhedron> & arr );
+</pre>
 <p>
 Описание класса Vector3d находится <a href="rus_vector.html">здесь</a>.
 <br>Описание классов Plane3d, Sphere3d, Ellipsoid3d, Cylinder3d, Cone3d, Tetrahedron и Cuboid3d находится <a href="figure3d.html">здесь</a>.
 <br>Описание классов Spin3d, Ortho3d, Conform3d и Similar3d находится <a href="transform3d.html">здесь</a>.
-<br>Описание шаблонов классов CArrRef и DynArray находится <a href=array.html>здесь</a>.
+<br>Описание шаблонов классов CArrRef, DynArrRef и DynArray находится <a href=array.html>здесь</a>.
 <br>Исходники находятся в файле <a href="source/source.zip">polyhedron.cpp</a>. 
 </p>
 <a href="rus_pro.html">Наверх</a>
